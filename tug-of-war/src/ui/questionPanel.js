@@ -1,6 +1,6 @@
 /**
  * 建立一側（player1 或 player2）的題目面板控制器。root 是該側的容器元素；
- * onAnswer(isCorrect, question) 由呼叫端決定下一步（更新繩子、記錄權重、抽下一題）。
+ * onAnswer(isCorrect, question, chosenIndex) 由呼叫端決定下一步（更新繩子、記錄權重、抽下一題）。
  */
 export function createQuestionPanel(root, { onAnswer }) {
   const avatarEl = root.querySelector('.panel-avatar');
@@ -50,7 +50,7 @@ export function createQuestionPanel(root, { onAnswer }) {
         if (!isCorrect) choicesEl.children[question.correctIndex].classList.add('correct');
         Array.from(choicesEl.children).forEach((b) => { b.disabled = true; });
         pulse(isCorrect);
-        onAnswer(isCorrect, question);
+        onAnswer(isCorrect, question, i);
       });
       choicesEl.appendChild(btn);
     });

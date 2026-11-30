@@ -22,14 +22,17 @@ const resultText = document.getElementById('result-text');
 const rematchBtn = document.getElementById('rematch-btn');
 const endGameBtn = document.getElementById('end-game-btn');
 const timerEl = document.getElementById('match-timer');
+const reviewToggleBtn = document.getElementById('review-toggle-btn');
+const reviewList = document.getElementById('review-list');
 
+let answerLog = { player1: [], player2: [] }; // 每題的題目＋所選答案，結算畫面「查看答題詳情」用
 let lastMatchParams = null; // 供「再來一局」直接沿用同兩位選手、同比賽時長重新開一局
 
 const panel1 = createQuestionPanel(document.getElementById('panel-player1'), {
-  onAnswer: (isCorrect, question) => handleAnswer('player1', isCorrect, question),
+  onAnswer: (isCorrect, question, chosenIndex) => handleAnswer('player1', isCorrect, question, chosenIndex),
 });
 const panel2 = createQuestionPanel(document.getElementById('panel-player2'), {
-  onAnswer: (isCorrect, question) => handleAnswer('player2', isCorrect, question),
+  onAnswer: (isCorrect, question, chosenIndex) => handleAnswer('player2', isCorrect, question, chosenIndex),
 });
 
 let match = null;
@@ -55,7 +58,8 @@ function nextQuestion(side) {
   panels[side].showQuestion(question);
 }
 
-function handleAnswer(side, isCorrect, question) {
+function handleAnswer(side, isCorrect, question, chosenIndex) {
+  answerLog[side].push({ question, chosenIndex, isCorrect });
   recordWeightedAnswer(players[side].id, question, isCorrect, weights[side]);
   match.applyAnswer(side, isCorrect);
   const t = match.getTally()[side];
@@ -74,6 +78,8 @@ async function startMatch({ player1, player2, durationMin }) {
   panel2.resetCelebration();
 
   players = { player1, player2 };
+  answerLog = { player1: [], player2: [] };
+  setReviewOpen(false);
   const [weights1, weights2] = await Promise.all([
     loadWeights(player1.id),
     loadWeights(player2.id),
@@ -132,6 +138,8 @@ async function finishMatch({
     : `🏆 ${winner === 'player1' ? player1.name : player2.name} 獲勝！`;
   resultText.textContent = `${line1}\n${line2}`;
 
+  renderReview(player1, player2);
+
   if (winner !== 'draw') {
     panels[winner].celebrate();
     celebrate();
@@ -153,6 +161,52 @@ async function finishMatch({
     // 寫入失敗不影響已經看到的結果畫面，最多下次排行榜少一筆
   }
   refreshStandings();
+}
+
+function setReviewOpen(open) {
+  reviewList.classList.toggle('hidden', !open);
+  reviewToggleBtn.textContent = open ? '收起答題詳情 ▴' : '查看答題詳情 ▾';
+}
+
+reviewToggleBtn.addEventListener('click', () => {
+  setReviewOpen(reviewList.classList.contains('hidden'));
+});
+
+/** 列出雙方每一題：題目、所選答案；答錯時另外標出正確答案 */
+function renderReview(player1, player2) {
+  reviewList.innerHTML = '';
+  [[player1, 'player1'], [player2, 'player2']].forEach(([player, side]) => {
+    const section = document.createElement('section');
+    section.className = 'review-side';
+    const h = document.createElement('h3');
+    h.textContent = `${player.name}（共 ${answerLog[side].length} 題）`;
+    section.appendChild(h);
+    if (answerLog[side].length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = '沒有作答紀錄';
+      section.appendChild(empty);
+    }
+    answerLog[side].forEach(({ question, chosenIndex, isCorrect }, n) => {
+      const item = document.createElement('div');
+      item.className = `review-item ${isCorrect ? 'review-correct' : 'review-wrong'}`;
+      const q = document.createElement('div');
+      q.className = 'review-q';
+      q.textContent = `${n + 1}. ${isCorrect ? '✅' : '❌'} ${question.question}`;
+      const mine = document.createElement('div');
+      mine.className = 'review-answer';
+      mine.textContent = `所選：${'ABCD'[chosenIndex]}. ${question.choices[chosenIndex]}`;
+      item.append(q, mine);
+      if (!isCorrect) {
+        const right = document.createElement('div');
+        right.className = 'review-answer review-right';
+        right.textContent = `正確：${'ABCD'[question.correctIndex]}. ${question.choices[question.correctIndex]}`;
+        item.appendChild(right);
+      }
+      section.appendChild(item);
+    });
+    reviewList.appendChild(section);
+  });
 }
 
 // bindPlayerPicker 只在啟動時掛一次監聽，避免每次「再玩一局」都重複掛，導致 onConfirm 被觸發多次。

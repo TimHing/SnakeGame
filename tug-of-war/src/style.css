@@ -225,3 +225,16 @@ button.secondary:hover { background: #4a5474; }
   0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
   100% { transform: translate(var(--drift, 0px), 110vh) rotate(540deg); opacity: 0.85; }
 }
+
+/* 結算浮層：答題詳情展開時卡片內可捲動，不超出螢幕 */
+.result-box { width: min(40rem, 94vw); max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+.result-box .review-toggle { width: 100%; margin-top: 0.5rem; }
+.review-list { margin-top: 1rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.review-side h3 { margin: 0 0 0.5rem; font-size: 1rem; color: #9aa3b2; }
+.review-item { padding: 0.6rem 0.75rem; border-radius: 0.5rem; background: #1b1f2a; margin-bottom: 0.5rem; border-left: 4px solid #2f9e57; }
+.review-item.review-wrong { border-left-color: #d9463c; }
+.review-q { font-weight: 700; margin-bottom: 0.3rem; }
+.review-answer { font-size: 0.9rem; color: #cfd5e2; }
+.review-item.review-wrong .review-answer:not(.review-right) { color: #ff8a80; }
+.review-right { color: #4ade80; }
+@media (max-width: 720px) { .review-list { grid-template-columns: 1fr; } }

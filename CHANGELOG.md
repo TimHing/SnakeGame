@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+### Added — 拔河結算畫面「查看答題詳情」
+
+- 對戰結束的結果卡片多一個「查看答題詳情」按鈕，點開可看雙方每一題的題目與所選答案；答錯的題目另外標出正確答案。可再點一次收起。
+- 答題紀錄只存在記憶體（每局開始時清空），不寫入 Firestore。
+
+**影響檔案：** `tug-of-war/index.html`、`tug-of-war/src/main.js`、`tug-of-war/src/ui/questionPanel.js`（onAnswer 多傳 chosenIndex）、`tug-of-war/src/style.css`
+
 ### Changed — 介面依螢幕尺寸等比縮放（iPad / 65 吋觸摸屏）
 
 - 兩個 `style.css` 的尺寸全改為 rem，`html` 字體大小依視窗寬高等比放大（iPad 維持 16px，1920×1080 約 1.9 倍）。
